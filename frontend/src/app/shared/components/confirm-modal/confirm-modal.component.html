@@ -1,0 +1,25 @@
+@if (confirm.state(); as modal) {
+  <div class="modal fade show d-block" tabindex="-1" role="dialog" style="background: rgba(15,23,42,0.45)">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-semibold">{{ modal.title }}</h5>
+          <button type="button" class="btn-close" (click)="confirm.cancel()" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-secondary">{{ modal.message }}</div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn btn-light" (click)="confirm.cancel()">{{ modal.cancelText }}</button>
+          <button
+            type="button"
+            class="btn"
+            [class.btn-danger]="modal.variant === 'danger'"
+            [class.btn-primary]="modal.variant !== 'danger'"
+            (click)="confirm.confirm()"
+          >
+            {{ modal.confirmText }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

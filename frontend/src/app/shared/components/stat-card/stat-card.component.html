@@ -1,0 +1,14 @@
+<div class="stat-card">
+  <div class="d-flex align-items-start justify-content-between gap-3">
+    <div>
+      <div class="stat-label mb-1">{{ label() }}</div>
+      <div class="stat-value">{{ value() }}</div>
+      @if (hint()) {
+        <div class="stat-trend text-muted mt-1">{{ hint() }}</div>
+      }
+    </div>
+    <div class="stat-icon" [class]="'tone-' + tone()">
+      <i class="bi" [class]="icon()"></i>
+    </div>
+  </div>
+</div>

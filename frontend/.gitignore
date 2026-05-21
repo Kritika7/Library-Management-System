@@ -1,0 +1,7 @@
+/node_modules
+/dist
+.angular
+.sass-cache
+coverage
+.idea
+*.log

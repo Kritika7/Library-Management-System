@@ -1,0 +1,71 @@
+<a routerLink="/members" class="detail-back-link"><i class="bi bi-arrow-left"></i> Members</a>
+
+@let patron = member();
+
+@if (loading()) {
+  <app-skeleton-table />
+} @else if (patron) {
+  <div class="profile-header-card mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+      <div>
+        <h2 class="h4 mb-1">{{ patron.name }}</h2>
+        <div class="opacity-75">{{ patron.email }}</div>
+      </div>
+      <app-status-badge
+        [label]="patron.status"
+        [variant]="patron.status === 'ACTIVE' ? 'success' : 'secondary'"
+      />
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="stat-card panel-body-padded">
+        <div class="stat-label">Open loans</div>
+        <div class="stat-value">{{ openLoans().length }}</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="stat-card panel-body-padded">
+        <div class="stat-label">Returned</div>
+        <div class="stat-value">{{ returnedCount() }}</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="stat-card panel-body-padded">
+        <div class="stat-label">Member since</div>
+        <div class="stat-value fs-5">{{ patron.createdAt | date: 'mediumDate' }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-card">
+    <div class="panel-header">
+      <h6 class="mb-0 fw-semibold">Transaction summary</h6>
+      <a routerLink="/transactions" class="btn btn-sm btn-primary">Issue book</a>
+    </div>
+    <div class="table-responsive">
+      <table class="table data-table mb-0">
+        <thead><tr><th>Book</th><th>Issued</th><th>Due</th><th>Returned</th><th>Status</th></tr></thead>
+        <tbody>
+          @for (tx of history(); track tx.id) {
+            <tr>
+              <td class="fw-medium">{{ tx.bookTitle }}</td>
+              <td>{{ tx.issuedAt | date: 'short' }}</td>
+              <td>{{ tx.dueDate }}</td>
+              <td>{{ tx.returnedAt ? (tx.returnedAt | date: 'short') : '—' }}</td>
+              <td>
+                <app-status-badge
+                  [label]="tx.status"
+                  [variant]="tx.status === 'OVERDUE' ? 'danger' : tx.status === 'RETURNED' ? 'success' : 'primary'"
+                />
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5" class="text-center text-muted py-4">No borrowing history</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}

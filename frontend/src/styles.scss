@@ -1,0 +1,25 @@
+@import 'styles/variables';
+@import 'styles/layout';
+@import 'styles/components';
+
+:root {
+  --bs-primary: #{$primary};
+  --bs-primary-rgb: 79, 70, 229;
+  --bs-body-font-family: #{$font-sans};
+  --bs-body-bg: #{$body-bg};
+  --bs-border-color: #{$border-color};
+}
+
+body {
+  font-family: $font-sans;
+  background: $body-bg;
+  color: $text-primary;
+}
+
+a {
+  text-decoration: none;
+}
+
+.form-narrow {
+  max-width: 600px;
+}

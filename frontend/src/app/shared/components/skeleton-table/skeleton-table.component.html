@@ -1,0 +1,11 @@
+<div class="panel-card">
+  <div class="panel-body-padded">
+    @for (r of rowIndexes(); track r) {
+      <div class="d-flex gap-3 mb-3">
+        @for (c of colIndexes(); track c) {
+          <div class="skeleton-line flex-grow-1"></div>
+        }
+      </div>
+    }
+  </div>
+</div>

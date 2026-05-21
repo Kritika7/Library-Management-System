@@ -1,0 +1,121 @@
+<app-page-header title="Members" subtitle="Manage library patrons, status, and borrowing eligibility.">
+  <button type="button" class="btn btn-primary" (click)="openCreate()">
+    <i class="bi bi-person-plus me-1"></i> Add member
+  </button>
+</app-page-header>
+
+<div class="panel-card">
+  <div class="panel-header">
+    <div class="search-toolbar w-100">
+      <div class="search-input-wrap">
+        <i class="bi bi-search"></i>
+        <input
+          class="form-control"
+          placeholder="Search name or email..."
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event); page.set(1)"
+        />
+      </div>
+      <select
+        class="form-select"
+        style="max-width: 160px"
+        [ngModel]="statusFilter()"
+        (ngModelChange)="statusFilter.set($event); page.set(1)"
+      >
+        <option value="ALL">All statuses</option>
+        <option value="ACTIVE">Active</option>
+        <option value="INACTIVE">Inactive</option>
+      </select>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <app-skeleton-table />
+  } @else if (filtered().length === 0) {
+    <app-empty-state icon="bi-people" title="No members found" description="Register a member to start issuing books." />
+  } @else {
+    <div class="table-responsive d-none d-md-block">
+      <table class="table data-table mb-0">
+        <thead>
+          <tr>
+            <th class="sortable" (click)="toggleSort('name')">Name <i class="bi ms-1" [ngClass]="sortIcon('name')"></i></th>
+            <th>Email</th>
+            <th>Status</th>
+            <th>Joined</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (m of paged(); track m.id) {
+            <tr>
+              <td><a [routerLink]="['/members', m.id]" class="fw-semibold text-decoration-none">{{ m.name }}</a></td>
+              <td>{{ m.email }}</td>
+              <td>
+                <app-status-badge [label]="m.status" [variant]="m.status === 'ACTIVE' ? 'success' : 'secondary'" />
+              </td>
+              <td>{{ m.createdAt | date: 'mediumDate' }}</td>
+              <td class="text-end">
+                <div class="dropdown">
+                  <button
+                    class="btn btn-sm btn-light border"
+                    data-bs-toggle="dropdown"
+                    data-bs-popper-config='{"strategy":"fixed"}'
+                  >
+                    <i class="bi bi-three-dots-vertical"></i>
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                    <li><a class="dropdown-item" [routerLink]="['/members', m.id]">View profile</a></li>
+                    <li><button type="button" class="dropdown-item" (click)="openEdit(m)">Edit</button></li>
+                    @if (m.status === 'ACTIVE') {
+                      <li><button type="button" class="dropdown-item text-warning" (click)="deactivate(m)">Deactivate</button></li>
+                    }
+                  </ul>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="d-md-none panel-body-padded">
+      @for (m of paged(); track m.id) {
+        <div class="mobile-record-card">
+          <div class="d-flex justify-content-between">
+            <div>
+              <a [routerLink]="['/members', m.id]" class="fw-semibold">{{ m.name }}</a>
+              <div class="small text-muted">{{ m.email }}</div>
+            </div>
+            <app-status-badge [label]="m.status" [variant]="m.status === 'ACTIVE' ? 'success' : 'secondary'" />
+          </div>
+        </div>
+      }
+    </div>
+
+    <app-pagination-controls
+      [page]="page()"
+      [totalPages]="totalPagesCount()"
+      [totalItems]="filtered().length"
+      [pageSize]="pageSize()"
+      (pageChange)="page.set($event)"
+    />
+  }
+</div>
+
+@if (panelOpen()) {
+  <div class="offcanvas-backdrop-custom" (click)="closePanel()" aria-hidden="true"></div>
+}
+<div
+  class="offcanvas offcanvas-end offcanvas-panel"
+  [class.show]="panelOpen()"
+  [attr.aria-hidden]="!panelOpen()"
+  tabindex="-1"
+>
+  <div class="offcanvas-header border-bottom">
+    <h5 class="offcanvas-title fw-semibold">{{ editingMember() ? 'Edit member' : 'Add member' }}</h5>
+    <button type="button" class="btn-close" (click)="closePanel()" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body">
+    <app-member-form-panel [member]="editingMember()" (saved)="onSaved()" />
+  </div>
+</div>

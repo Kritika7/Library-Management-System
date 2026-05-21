@@ -1,0 +1,106 @@
+<app-page-header
+  title="Issue / Return"
+  subtitle="Lending workflow with availability checks and open loan management."
+/>
+
+<div class="row g-3">
+  <div class="col-xl-5">
+    <div class="workflow-card h-100">
+      <div class="d-flex align-items-center gap-2 mb-4">
+        <span class="badge rounded-pill text-bg-primary">1</span>
+        <h6 class="mb-0 fw-semibold">Issue a book</h6>
+      </div>
+
+      <form [formGroup]="issueForm" (ngSubmit)="submitIssue()">
+        <label class="form-label fw-medium">Find member</label>
+        <input
+          class="form-control mb-2"
+          placeholder="Search members..."
+          [value]="memberSearch()"
+          (input)="memberSearch.set($any($event.target).value)"
+        />
+        <select class="form-select mb-3" formControlName="memberId" size="4">
+          <option [ngValue]="0" disabled>Select member</option>
+          @for (m of filteredMembers(); track m.id) {
+            <option [ngValue]="m.id">{{ m.name }} — {{ m.email }}</option>
+          }
+        </select>
+
+        <label class="form-label fw-medium">Find book</label>
+        <input
+          class="form-control mb-2"
+          placeholder="Search catalog..."
+          [value]="bookSearch()"
+          (input)="bookSearch.set($any($event.target).value)"
+        />
+        <select class="form-select mb-3" formControlName="bookId" size="4">
+          <option [ngValue]="0" disabled>Select book</option>
+          @for (b of filteredBooks(); track b.id) {
+            <option [ngValue]="b.id" [disabled]="b.availableCopies === 0">
+              {{ b.title }} ({{ b.availableCopies }} avail.)
+            </option>
+          }
+        </select>
+
+        <label class="form-label fw-medium">Due date</label>
+        <input type="date" class="form-control mb-3" formControlName="dueDate" />
+
+        @if (selectedBook(); as book) {
+          <div class="p-3 rounded border bg-light mb-3 small">
+            <div class="fw-semibold mb-1">Availability</div>
+            @if (book.availableCopies > 0) {
+              <span class="text-success"><i class="bi bi-check-circle me-1"></i>{{ book.availableCopies }} copies ready</span>
+            } @else {
+              <span class="text-danger"><i class="bi bi-x-circle me-1"></i>Out of stock</span>
+            }
+          </div>
+        }
+
+        <button type="submit" class="btn btn-primary w-100" [disabled]="!canIssue()">
+          @if (issuing()) { <span class="spinner-border spinner-border-sm me-2"></span> }
+          <i class="bi bi-box-arrow-up-right me-1"></i> Issue book
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-xl-7">
+    <div class="panel-card h-100">
+      <div class="panel-header">
+        <div>
+          <h6 class="mb-0 fw-semibold">Open loans</h6>
+          <small class="text-muted">{{ openLoans().length }} active</small>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadOpen()">
+          <i class="bi bi-arrow-clockwise"></i>
+        </button>
+      </div>
+
+      @if (openLoans().length === 0) {
+        <app-empty-state icon="bi-journal-check" title="No open loans" description="All books are currently available or returned." />
+      } @else {
+        <div class="panel-body-padded">
+          @for (loan of openLoans(); track loan.id) {
+            <div class="timeline-item">
+              <div class="d-flex flex-wrap justify-content-between gap-2">
+                <div>
+                  <div class="fw-semibold">{{ loan.bookTitle }}</div>
+                  <div class="small text-muted">{{ loan.memberName }} · Due {{ loan.dueDate }}</div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  <app-status-badge
+                    [label]="loan.status"
+                    [variant]="loan.status === 'OVERDUE' ? 'danger' : 'primary'"
+                  />
+                  <button type="button" class="btn btn-sm btn-success" (click)="returnBook(loan)">
+                    Return
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

@@ -1,0 +1,143 @@
+<app-page-header title="Books" subtitle="Catalog management with availability tracking and quick actions.">
+  <button type="button" class="btn btn-primary" (click)="openCreate()">
+    <i class="bi bi-plus-lg me-1"></i> Add book
+  </button>
+</app-page-header>
+
+<div class="panel-card mb-3">
+  <div class="panel-header">
+    <div class="search-toolbar w-100">
+      <div class="search-input-wrap">
+        <i class="bi bi-search"></i>
+        <input
+          class="form-control"
+          placeholder="Search title, author, ISBN..."
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event); page.set(1)"
+          (keyup.enter)="load()"
+        />
+      </div>
+      <select
+        class="form-select"
+        style="max-width: 180px"
+        [ngModel]="categoryFilter()"
+        (ngModelChange)="categoryFilter.set($event); page.set(1)"
+      >
+        <option value="">All categories</option>
+        @for (cat of categories(); track cat) {
+          <option [value]="cat">{{ cat }}</option>
+        }
+      </select>
+      <button type="button" class="btn btn-outline-secondary" (click)="load()">
+        <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <app-skeleton-table />
+  } @else if (filtered().length === 0) {
+    <app-empty-state
+      icon="bi-journal-x"
+      title="No books match your filters"
+      description="Add a new title or clear search filters to see the catalog."
+    >
+      <button type="button" class="btn btn-primary" (click)="openCreate()">Add first book</button>
+    </app-empty-state>
+  } @else {
+    <div class="table-responsive d-none d-lg-block">
+      <table class="table data-table mb-0">
+        <thead>
+          <tr>
+            <th class="sortable" (click)="toggleSort('title')">Title <i class="bi ms-1" [ngClass]="sortIcon('title')"></i></th>
+            <th class="sortable" (click)="toggleSort('author')">Author <i class="bi ms-1" [ngClass]="sortIcon('author')"></i></th>
+            <th>ISBN</th>
+            <th>Category</th>
+            <th class="sortable" (click)="toggleSort('availableCopies')">Stock <i class="bi ms-1" [ngClass]="sortIcon('availableCopies')"></i></th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (book of paged(); track book.id) {
+            <tr>
+              <td>
+                <a [routerLink]="['/books', book.id]" class="fw-semibold text-decoration-none">{{ book.title }}</a>
+                @if (book.shelfLocation) {
+                  <div class="small text-muted"><i class="bi bi-geo-alt me-1"></i>{{ book.shelfLocation }}</div>
+                }
+              </td>
+              <td>{{ book.author }}</td>
+              <td class="font-monospace small">{{ book.isbn }}</td>
+              <td>{{ book.category || '—' }}</td>
+              <td>{{ book.availableCopies }} / {{ book.totalCopies }}</td>
+              <td><app-status-badge [label]="availabilityLabel(book)" [variant]="availabilityVariant(book)" /></td>
+              <td class="text-end">
+                <div class="dropdown">
+                  <button
+                    class="btn btn-sm btn-light border"
+                    data-bs-toggle="dropdown"
+                    data-bs-popper-config='{"strategy":"fixed"}'
+                  >
+                    <i class="bi bi-three-dots-vertical"></i>
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                    <li><a class="dropdown-item" [routerLink]="['/books', book.id]"><i class="bi bi-eye me-2"></i>View</a></li>
+                    <li><button type="button" class="dropdown-item" (click)="openEdit(book)"><i class="bi bi-pencil me-2"></i>Edit</button></li>
+                    <li><hr class="dropdown-divider" /></li>
+                    <li><button type="button" class="dropdown-item text-danger" (click)="deleteBook(book)"><i class="bi bi-trash me-2"></i>Delete</button></li>
+                  </ul>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="d-lg-none panel-body-padded">
+      @for (book of paged(); track book.id) {
+        <div class="mobile-record-card">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <div>
+              <a [routerLink]="['/books', book.id]" class="fw-semibold text-decoration-none">{{ book.title }}</a>
+              <div class="small text-muted">{{ book.author }}</div>
+            </div>
+            <app-status-badge [label]="availabilityLabel(book)" [variant]="availabilityVariant(book)" />
+          </div>
+          <div class="small mb-2"><span class="text-muted">ISBN</span> {{ book.isbn }}</div>
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="small">{{ book.availableCopies }}/{{ book.totalCopies }} copies</span>
+            <button type="button" class="btn btn-sm btn-outline-primary" (click)="openEdit(book)">Edit</button>
+          </div>
+        </div>
+      }
+    </div>
+
+    <app-pagination-controls
+      [page]="page()"
+      [totalPages]="totalPagesCount()"
+      [totalItems]="filtered().length"
+      [pageSize]="pageSize()"
+      (pageChange)="page.set($event)"
+    />
+  }
+</div>
+
+@if (panelOpen()) {
+  <div class="offcanvas-backdrop-custom" (click)="closePanel()" aria-hidden="true"></div>
+}
+<div
+  class="offcanvas offcanvas-end offcanvas-panel"
+  [class.show]="panelOpen()"
+  [attr.aria-hidden]="!panelOpen()"
+  tabindex="-1"
+>
+  <div class="offcanvas-header border-bottom">
+    <h5 class="offcanvas-title fw-semibold">{{ editingBook() ? 'Edit book' : 'Add book' }}</h5>
+    <button type="button" class="btn-close" (click)="closePanel()" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body">
+    <app-book-form-panel [book]="editingBook()" (saved)="onSaved()" />
+  </div>
+</div>

@@ -1,0 +1,26 @@
+<div
+  class="admin-shell"
+  [class.sidebar-collapsed]="layout.sidebarCollapsed()"
+>
+  <div
+    class="sidebar-backdrop"
+    [class.show]="layout.mobileSidebarOpen()"
+    (click)="layout.closeMobileSidebar()"
+  ></div>
+
+  <app-sidebar
+    [items]="navItems"
+    [collapsed]="layout.sidebarCollapsed()"
+    [mobileOpen]="layout.mobileSidebarOpen()"
+  />
+
+  <div class="admin-main">
+    <app-topbar />
+    <main class="admin-content">
+      <router-outlet />
+    </main>
+  </div>
+
+  <app-toast-container />
+  <app-confirm-modal />
+</div>

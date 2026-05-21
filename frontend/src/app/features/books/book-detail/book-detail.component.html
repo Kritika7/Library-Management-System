@@ -1,0 +1,106 @@
+@let item = book();
+
+@if (loading()) {
+  <app-skeleton-table [rows]="4" [cols]="4" />
+} @else if (item) {
+  <a routerLink="/books" class="detail-back-link">
+    <i class="bi bi-arrow-left"></i> Books
+  </a>
+
+  <div class="profile-header-card">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+      <div>
+        <h2 class="h4 mb-1">{{ item.title }}</h2>
+        <div class="opacity-75">
+          {{ item.author }}
+          <span class="mx-1">·</span>
+          <span class="font-monospace">{{ item.isbn }}</span>
+        </div>
+      </div>
+      <app-status-badge
+        [label]="item.availableCopies + ' of ' + item.totalCopies + ' available'"
+        [variant]="availabilityVariant(item)"
+      />
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="stat-card panel-body-padded h-100">
+        <div class="stat-label">Category</div>
+        <div class="stat-value fs-5">{{ item.category || '—' }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card panel-body-padded h-100">
+        <div class="stat-label">Shelf location</div>
+        <div class="stat-value fs-5">{{ item.shelfLocation || '—' }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card panel-body-padded h-100">
+        <div class="stat-label">Total copies</div>
+        <div class="stat-value">{{ item.totalCopies }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card panel-body-padded h-100">
+        <div class="stat-label">Available now</div>
+        <div class="stat-value">{{ item.availableCopies }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-card">
+    <div class="panel-header">
+      <div>
+        <h6 class="mb-0 fw-semibold">Lending history</h6>
+        <p class="small text-muted mb-0 mt-1">All issue and return activity for this title</p>
+      </div>
+      <a routerLink="/transactions" class="btn btn-sm btn-primary">
+        <i class="bi bi-arrow-left-right me-1"></i> Issue book
+      </a>
+    </div>
+    @if (history().length === 0) {
+      <app-empty-state
+        icon="bi-journal-check"
+        title="No lending activity yet"
+        description="This book has not been issued to any member."
+      />
+    } @else {
+      <div class="table-responsive">
+        <table class="table data-table mb-0">
+          <thead>
+            <tr>
+              <th>Member</th>
+              <th>Issued</th>
+              <th>Due</th>
+              <th>Returned</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (tx of history(); track tx.id) {
+              <tr>
+                <td class="fw-medium">{{ tx.memberName }}</td>
+                <td>{{ tx.issuedAt | date: 'medium' }}</td>
+                <td>{{ tx.dueDate | date: 'mediumDate' }}</td>
+                <td>{{ tx.returnedAt ? (tx.returnedAt | date: 'medium') : '—' }}</td>
+                <td>
+                  <app-status-badge
+                    [label]="tx.status"
+                    [variant]="tx.status === 'OVERDUE' ? 'danger' : tx.status === 'RETURNED' ? 'success' : 'primary'"
+                  />
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+  <p class="small text-muted mt-3 mb-0">
+    Added {{ item.createdAt | date: 'medium' }} · Last updated {{ item.updatedAt | date: 'medium' }}
+  </p>
+}

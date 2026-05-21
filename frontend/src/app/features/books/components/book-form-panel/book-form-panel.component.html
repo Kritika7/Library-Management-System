@@ -1,0 +1,36 @@
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <div class="row g-3">
+    <div class="col-12">
+      <label class="form-label fw-medium">Title</label>
+      <input class="form-control" formControlName="title" />
+    </div>
+    <div class="col-md-6">
+      <label class="form-label fw-medium">Author</label>
+      <input class="form-control" formControlName="author" />
+    </div>
+    <div class="col-md-6">
+      <label class="form-label fw-medium">ISBN</label>
+      <input class="form-control font-monospace" formControlName="isbn" />
+    </div>
+    <div class="col-md-6">
+      <label class="form-label fw-medium">Category</label>
+      <input class="form-control" formControlName="category" placeholder="e.g. Fiction" />
+    </div>
+    <div class="col-md-6">
+      <label class="form-label fw-medium">Total copies</label>
+      <input type="number" min="0" class="form-control" formControlName="totalCopies" />
+    </div>
+    <div class="col-12">
+      <label class="form-label fw-medium">Shelf location</label>
+      <input class="form-control" formControlName="shelfLocation" placeholder="e.g. A-12-3" />
+    </div>
+  </div>
+  <div class="border-top pt-3 mt-3 d-flex gap-2">
+    <button type="submit" class="btn btn-primary" [disabled]="saving()">
+      @if (saving()) {
+        <span class="spinner-border spinner-border-sm me-2"></span>
+      }
+      Save book
+    </button>
+  </div>
+</form>

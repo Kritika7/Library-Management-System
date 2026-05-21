@@ -1,0 +1,125 @@
+@import '../../../../styles/variables';
+
+:host {
+  display: contents;
+}
+
+.brand-icon {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: $radius-md;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 1.25rem;
+}
+
+.brand-text,
+.nav-label,
+.sidebar-section-title {
+  white-space: nowrap;
+  overflow: hidden;
+  transition: opacity 0.2s ease, width 0.2s ease, margin 0.2s ease;
+}
+
+.brand-text {
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+}
+
+.sidebar-section-title {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(224, 231, 255, 0.55);
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  margin-bottom: 0.25rem;
+  border-radius: $radius-md;
+  color: rgba(224, 231, 255, 0.85);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background 0.15s ease, color 0.15s ease, padding 0.2s ease;
+
+  i {
+    font-size: 1.125rem;
+    width: 1.25rem;
+    min-width: 1.25rem;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+  }
+
+  &.active {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    box-shadow: inset 3px 0 0 #a5b4fc;
+  }
+}
+
+.sidebar-edge-toggle {
+  position: absolute;
+  top: 4.5rem;
+  right: -14px;
+  z-index: 1041;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid $border-color;
+  border-radius: 50%;
+  background: $surface;
+  color: $text-secondary;
+  box-shadow: $shadow-sm;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.2s ease;
+
+  &:hover {
+    background: $primary-light;
+    color: $primary;
+  }
+}
+
+.admin-sidebar.collapsed {
+  .sidebar-brand {
+    justify-content: center;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  .brand-text,
+  .nav-label,
+  .sidebar-section-title {
+    opacity: 0;
+    width: 0;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  .sidebar-link {
+    justify-content: center;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    gap: 0;
+
+    &.active {
+      box-shadow: inset 0 0 0 2px rgba(165, 180, 252, 0.55);
+    }
+  }
+
+}
+
+@media (max-width: 991.98px) {
+  .sidebar-edge-toggle {
+    display: none !important;
+  }
+}

@@ -1,0 +1,39 @@
+<header class="admin-topbar d-flex align-items-center px-3 px-lg-4 gap-3">
+  <button
+    type="button"
+    class="btn btn-light btn-sm d-lg-none border"
+    (click)="layout.toggleMobileSidebar()"
+    aria-label="Toggle menu"
+  >
+    <i class="bi bi-list"></i>
+  </button>
+  <div class="flex-grow-1">
+    <div class="topbar-search d-none d-md-flex align-items-center">
+      <i class="bi bi-search text-muted"></i>
+      <span class="text-muted small ms-2">Library Management System</span>
+    </div>
+  </div>
+
+  <div class="d-flex align-items-center gap-2">
+    <span class="badge rounded-pill text-bg-light border d-none d-sm-inline-flex align-items-center gap-1">
+      <span class="status-dot bg-success"></span>
+      API Online
+    </span>
+    <div class="dropdown">
+      <button
+        class="btn btn-light border btn-sm dropdown-toggle d-flex align-items-center gap-2"
+        type="button"
+        data-bs-toggle="dropdown"
+        aria-expanded="false"
+      >
+        <span class="avatar-sm">LA</span>
+        <span class="d-none d-md-inline small fw-semibold">Librarian</span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+        <li><span class="dropdown-item-text small text-muted">Admin workspace</span></li>
+        <li><hr class="dropdown-divider" /></li>
+        <li><a class="dropdown-item" routerLink="/"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
+      </ul>
+    </div>
+  </div>
+</header>

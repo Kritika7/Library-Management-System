@@ -1,0 +1,20 @@
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <div class="mb-3">
+    <label class="form-label fw-medium">Full name</label>
+    <input class="form-control" formControlName="name" />
+  </div>
+  <div class="mb-3">
+    <label class="form-label fw-medium">Email</label>
+    <input type="email" class="form-control" formControlName="email" />
+  </div>
+  @if (member()) {
+    <div class="mb-3">
+      <label class="form-label fw-medium">Status</label>
+      <select class="form-select" formControlName="status">
+        <option value="ACTIVE">ACTIVE</option>
+        <option value="INACTIVE">INACTIVE</option>
+      </select>
+    </div>
+  }
+  <button type="submit" class="btn btn-primary" [disabled]="saving()">Save member</button>
+</form>
